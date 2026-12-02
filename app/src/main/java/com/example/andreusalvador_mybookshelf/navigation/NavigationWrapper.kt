@@ -5,33 +5,31 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.example.andreusalvador_mybookshelf.navigation.Routes.*
-import com.example.andreusalvador_mybookshelf.screens.DetailScreen
-import com.example.andreusalvador_mybookshelf.screens.HomeScreen
+import com.example.andreusalvador_mybookshelf.screens.login.LoginScreen
+import com.example.andreusalvador_mybookshelf.screens.home.HomeScreen
+import com.example.andreusalvador_mybookshelf.screens.login.LoginViewModel
 
 @Composable
 fun NavigationWrapper() {
-    val backStack = rememberNavBackStack(Home)
-    val volverAtras = {
-        if(backStack.size > 1){
-            backStack.removeAt(backStack.lastIndex)
-        }
-    }
+    val backStack = rememberNavBackStack(Login)
 
     NavDisplay(
         backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider {
-            entry<Home> {
-                HomeScreen(
-                    navToDetail = {backStack.add(Detail(
-                        nombre = it
+            entry<Login> {
+                LoginScreen(
+                    loginViewModel = LoginViewModel(),
+                    goToHome = {backStack.add(Home(
+                        userName = it
                     ))}
                 )
             }
 
-            entry<Detail> {
-                DetailScreen(
-                    onBack = { volverAtras() },
-                    nombre = it.nombre
+            entry<Home> {
+                HomeScreen(
+                    userName = it.userName,
+                    onBack = { backStack.removeLastOrNull()},
                 )
             }
         }

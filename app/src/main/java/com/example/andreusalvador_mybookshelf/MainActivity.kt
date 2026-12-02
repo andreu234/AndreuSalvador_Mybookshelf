@@ -19,7 +19,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            NavigationWrapper()
+            AndreuSalvador_MyBookshelfTheme() {
+                NavigationWrapper()
+            }
+
         }
     }
 }

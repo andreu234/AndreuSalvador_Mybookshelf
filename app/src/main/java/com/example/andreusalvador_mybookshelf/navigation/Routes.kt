@@ -5,9 +5,9 @@ import kotlinx.serialization.Serializable
 
 sealed class Routes: NavKey {
     @Serializable
-    data object Home:Routes()
+    data object Login:Routes()
     @Serializable
-    data class Detail(val nombre: String):Routes()
+    data class Home(val userName: String):Routes()
 
 
 

@@ -1,26 +1,23 @@
-package com.example.andreusalvador_mybookshelf.screens
+package com.example.andreusalvador_mybookshelf.screens.login
 
-import android.app.Activity
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,76 +25,39 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.VerticalAlignmentLine
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.andreusalvador_mybookshelf.R
 
-
 @Composable
-fun HomeScreen(navToDetail: (String) -> Unit){
+fun Body(
+    goToHome: (String) -> Unit,
+    loginViewModel: LoginViewModel
+){
+    val userName by loginViewModel.userName.observeAsState("")
+    val password by loginViewModel.password.observeAsState("")
 
-    var nombre by rememberSaveable{
-        mutableStateOf("")
-    }
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 50.dp)) {
-            LogoApp(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 90.dp)
-            )
-            Registro( nombre = nombre,
-                alCambiar = {nombre = it},
-                modifier = Modifier
-                    .align(Alignment.Center),
-                navToDetail = navToDetail
-            )
-            Text("Versión 1.0. Andreu Salvador",
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 15.dp)
-            )
-        }
-}
-
-
-@Composable
-fun LogoApp(modifier: Modifier){
-
-    Image(
-        painter = painterResource(id = R.drawable.logo),
-        contentDescription = "img",
-        contentScale = ContentScale.Crop,
-        modifier = modifier
-            .size(200.dp)
-    )
-}
-
-@Composable
-fun Registro(modifier: Modifier, navToDetail: (String) -> Unit, nombre: String, alCambiar: (String) -> Unit){
-    var user by rememberSaveable{mutableStateOf("") }
-    var contrasenya by rememberSaveable{mutableStateOf("") }
 
     Column(
-        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(15.dp)
     ) {
+        UserName(userName) { loginViewModel.onLoginChange(userName =  it, password = password) }
+        Password(password) { loginViewModel.onLoginChange(userName = userName, password = it) }
         var visible by  remember{ mutableStateOf(false)}
         TextField(
-            value =  user,
-            onValueChange = {user = it;alCambiar(it)},
+            value =  userName,
+            onValueChange = {},
             placeholder = {Text("Usuario")},
         )
         TextField(
-            value =  contrasenya,
-            onValueChange = {contrasenya = it},
+            value =  password,
+            onValueChange = {},
             placeholder = {Text("Contraseña")},
             trailingIcon = {
                 IconButton(onClick = {
@@ -119,13 +79,13 @@ fun Registro(modifier: Modifier, navToDetail: (String) -> Unit, nombre: String, 
         )
         Row() {
             Button(onClick = {
-                navToDetail(nombre)
+                goToHome(userName)
             },
                 Modifier.padding(end = 5.dp)) {
                 Text("Iniciar Sesión")
             }
             Button(onClick = {
-                navToDetail(nombre)
+                goToHome(userName)
             }) {
                 Text("Registrarse")
             }
@@ -153,3 +113,58 @@ fun Registro(modifier: Modifier, navToDetail: (String) -> Unit, nombre: String, 
 
 }
 
+@Composable
+fun UserName(userName: String, updateUserName: (String) -> Unit) {
+    TextField(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                horizontal = 48.dp,
+                vertical = 12.dp
+            ),
+        value = userName,
+        onValueChange = { updateUserName(it) },
+        placeholder = {
+            Text(
+                text = "User name",
+                color = Color.Gray,
+                fontStyle = FontStyle.Italic
+            )
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+    )
+}
+
+@Composable
+fun Password(password: String, updatePassword: (String) -> Unit) {
+    var passVisibility by rememberSaveable { mutableStateOf(false) }
+    TextField(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                horizontal = 48.dp,
+                vertical = 12.dp
+            ),
+        value = password,
+        onValueChange = { updatePassword(it) },
+        placeholder = {
+            Text(
+                text = "Password",
+                color = Color.Gray,
+                fontStyle = FontStyle.Italic
+            )
+        },
+        trailingIcon = {
+            val eyeIcon = if (passVisibility) R.drawable.ojo
+            else R.drawable.ojo_blanco
+            Icon(
+                painter = painterResource(eyeIcon),
+                contentDescription = if (passVisibility) "Password is visible"
+                else "Passowrd is hidden",
+                modifier = Modifier.clickable { passVisibility = !passVisibility })
+        },
+        visualTransformation = if (passVisibility) PasswordVisualTransformation()
+        else VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+    )
+}
