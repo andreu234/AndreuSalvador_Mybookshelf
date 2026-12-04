@@ -38,79 +38,63 @@ import com.example.andreusalvador_mybookshelf.R
 fun Body(
     goToHome: (String) -> Unit,
     loginViewModel: LoginViewModel
-){
+) {
     val userName by loginViewModel.userName.observeAsState("")
     val password by loginViewModel.password.observeAsState("")
-
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(15.dp)
     ) {
-        UserName(userName) { loginViewModel.onLoginChange(userName =  it, password = password) }
-        Password(password) { loginViewModel.onLoginChange(userName = userName, password = it) }
-        var visible by  remember{ mutableStateOf(false)}
-        TextField(
-            value =  userName,
-            onValueChange = {},
-            placeholder = {Text("Usuario")},
-        )
-        TextField(
-            value =  password,
-            onValueChange = {},
-            placeholder = {Text("Contraseña")},
-            trailingIcon = {
-                IconButton(onClick = {
-                    if (visible == true){
-                        visible = false
-                    } else{
-                        visible = true
-                    }
-                }){
-                    Image(painterResource(id = R.drawable.ojo),
-                        contentDescription = "ocultar/mostrar contraseña")
-                }
-            },
-            visualTransformation = if (visible){
-                VisualTransformation.None
-            }else{
-                PasswordVisualTransformation()
-            }
-        )
-        Row() {
-            Button(onClick = {
-                goToHome(userName)
-            },
-                Modifier.padding(end = 5.dp)) {
+        UserName(userName) {
+            loginViewModel.onLoginChange(it, password)
+        }
+
+        Password(password) {
+            loginViewModel.onLoginChange(userName, it)
+        }
+
+        Row {
+            Button(
+                onClick = { goToHome(userName) },
+                modifier = Modifier.padding(end = 5.dp)
+            ) {
                 Text("Iniciar Sesión")
             }
-            Button(onClick = {
-                goToHome(userName)
-            }) {
+
+            Button(
+                onClick = { goToHome(userName) }
+            ) {
                 Text("Registrarse")
             }
         }
-        Row() {
+
+        Row {
             val context = LocalContext.current
-            IconButton(onClick = {
-                Toast.makeText(
-                    context,
-                    "Función no implementada",
-                    Toast.LENGTH_SHORT
-                ).show()
-            },
-                Modifier.size(30.dp)
+
+            IconButton(
+                onClick = {
+                    Toast.makeText(
+                        context,
+                        "Función no implementada",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                },
+                modifier = Modifier.size(30.dp)
             ) {
-                Image(painterResource(id = R.drawable.google),
-                    contentDescription = "logo de google")
+                Image(
+                    painterResource(id = R.drawable.google),
+                    contentDescription = "Logo de Google"
+                )
             }
-            Text("Iniciar sesión con Google",
+
+            Text(
+                "Iniciar sesión con Google",
                 Modifier.padding(start = 5.dp)
-                    .align(Alignment.CenterVertically))
+                    .align(Alignment.CenterVertically)
+            )
         }
-
     }
-
 }
 
 @Composable
@@ -137,7 +121,7 @@ fun UserName(userName: String, updateUserName: (String) -> Unit) {
 
 @Composable
 fun Password(password: String, updatePassword: (String) -> Unit) {
-    var passVisibility by rememberSaveable { mutableStateOf(false) }
+    var visible by  remember{ mutableStateOf(false)}
     TextField(
         modifier = Modifier
             .fillMaxWidth()
@@ -145,26 +129,29 @@ fun Password(password: String, updatePassword: (String) -> Unit) {
                 horizontal = 48.dp,
                 vertical = 12.dp
             ),
-        value = password,
-        onValueChange = { updatePassword(it) },
-        placeholder = {
-            Text(
-                text = "Password",
-                color = Color.Gray,
-                fontStyle = FontStyle.Italic
-            )
-        },
+        value =  password,
+        onValueChange = {updatePassword(it)},
+        placeholder = {Text(
+            text = "Password",
+            color = Color.Gray,
+            fontStyle = FontStyle.Italic
+        )},
         trailingIcon = {
-            val eyeIcon = if (passVisibility) R.drawable.ojo
-            else R.drawable.ojo_blanco
-            Icon(
-                painter = painterResource(eyeIcon),
-                contentDescription = if (passVisibility) "Password is visible"
-                else "Passowrd is hidden",
-                modifier = Modifier.clickable { passVisibility = !passVisibility })
+            IconButton(onClick = {
+                if (visible){
+                    visible = false
+                } else{
+                    visible = true
+                }
+            }){
+                Image(painterResource(id = R.drawable.ojo),
+                    contentDescription = "ocultar/mostrar contraseña")
+            }
         },
-        visualTransformation = if (passVisibility) PasswordVisualTransformation()
-        else VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+        visualTransformation = if (visible){
+            VisualTransformation.None
+        }else{
+            PasswordVisualTransformation()
+        }
     )
 }

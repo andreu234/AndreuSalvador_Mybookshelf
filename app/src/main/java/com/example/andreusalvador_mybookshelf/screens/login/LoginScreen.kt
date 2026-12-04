@@ -29,31 +29,36 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.andreusalvador_mybookshelf.R
-
+import androidx.compose.foundation.layout.Spacer
 
 @Composable
-fun LoginScreen(goToHome: (String) -> Unit, loginViewModel: LoginViewModel){
+fun LoginScreen(
+    goToHome: (String) -> Unit,
+    loginViewModel: LoginViewModel
+) {
+    Box(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            LogoApp(modifier = Modifier)
 
-    var nombre by rememberSaveable{
-        mutableStateOf("")
-    }
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 50.dp)) {
-            LogoApp(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 90.dp)
-            )
-            Body(loginViewModel = loginViewModel, goToHome = goToHome)
-            Text("Versión 1.0. Andreu Salvador",
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 15.dp)
+            Body(
+                loginViewModel = loginViewModel,
+                goToHome = goToHome
             )
         }
-}
 
+        Text(
+            text = "Versión 1.0. Andreu Salvador",
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 15.dp)
+        )
+    }
+}
 
 @Composable
 fun LogoApp(modifier: Modifier){
