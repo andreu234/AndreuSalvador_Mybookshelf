@@ -1,77 +1,47 @@
 package com.example.andreusalvador_mybookshelf.screens.home
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Text
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.andreusalvador_mybookshelf.R
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.navigation3.runtime.NavKey
+import com.example.andreusalvador_mybookshelf.domain.model.getInitialBooks
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(userName: String, onBack: () -> Unit) {
-
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Card(
-            modifier = Modifier
-                .width(300.dp)
-                .height(125.dp),
-            shape = RoundedCornerShape(25.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color.Red,
-                contentColor = Color.Blue
-            ),
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = 8.dp
-            ),
-            border = BorderStroke(3.dp, Color.Red)
-        ) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Bienvenid@ ${getNameCleared(userName)}!",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-
-        Button(
-            modifier = Modifier
-                .padding(bottom = 24.dp)
-                .align(Alignment.BottomCenter),
-            onClick = { onBack() }
-        ) {
-            Image(
-                painterResource( id = R.drawable.flecha_volver),
-                contentDescription = "flecha atrás"
+fun HomeScreen(
+    userName: String,
+    onBack: () -> NavKey,
+    goToAddScreen: () -> Unit,
+    goToEditScreen: () -> Unit
+) {
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+    val contentIndex = rememberSaveable { mutableStateOf(0) }
+    val bookList = rememberSaveable { mutableStateOf(getInitialBooks())}
+    val bookListFiltered = filterBookList(bookList.value, contentIndex.value)
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            HomeTopBar(
+                scrollBehavior = scrollBehavior,
+                user = getNameCleared(userName),
+                onBack = onBack,
+                goToEditScreen = goToEditScreen
             )
-        }
+        },
+        bottomBar = { HomeNavigationBar(contentIndex.value) { contentIndex.value = it } },
+        floatingActionButton = { HomeAddBookFAB(goToAddScreen) },
+        floatingActionButtonPosition = FabPosition.Start
+    ) { innerPadding ->
+        HomeContent(innerPadding, bookListFiltered)
     }
-}
-
-fun getNameCleared(oldName: String): String {
-    val listOfParts = oldName.split('@')
-    return listOfParts[0]
 }

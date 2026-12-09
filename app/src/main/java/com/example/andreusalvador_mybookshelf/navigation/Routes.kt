@@ -9,6 +9,7 @@ sealed class Routes: NavKey {
     @Serializable
     data class Home(val userName: String):Routes()
 
-
+    @Serializable
+    data object AddEdit:Routes()
 
 }
