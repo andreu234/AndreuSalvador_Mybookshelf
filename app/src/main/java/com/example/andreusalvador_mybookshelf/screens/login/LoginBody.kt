@@ -41,6 +41,7 @@ fun Body(
 ) {
     val userName by loginViewModel.userName.observeAsState("")
     val password by loginViewModel.password.observeAsState("")
+    val isLoginEnable by loginViewModel.isLoginEnable.observeAsState(false)
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -59,13 +60,14 @@ fun Body(
                 onClick = { goToHome(userName) },
                 modifier = Modifier.padding(end = 5.dp)
             ) {
-                Text("Iniciar Sesión")
-            }
-
-            Button(
-                onClick = { goToHome(userName) }
-            ) {
                 Text("Registrarse")
+            }
+            Button(
+                onClick = { goToHome(userName) },
+                enabled = isLoginEnable,
+                modifier = Modifier.padding(start = 5.dp)
+            ) {
+                Text("Iniciar Sesión")
             }
         }
 

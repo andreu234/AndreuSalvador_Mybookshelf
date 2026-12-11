@@ -1,6 +1,7 @@
 package com.example.andreusalvador_mybookshelf.screens.home
+import com.example.andreusalvador_mybookshelf.domain.model.Book
 
-fun filterBookList(bookList: Unit, value: Int) =
+fun filterBookList(bookList: List<Book>, value: Int) =
     when (value) {
         1 -> bookList.filter {
             it.fav
