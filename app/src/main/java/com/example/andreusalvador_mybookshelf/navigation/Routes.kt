@@ -1,6 +1,7 @@
 package com.example.andreusalvador_mybookshelf.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.example.andreusalvador_mybookshelf.domain.model.Book
 import kotlinx.serialization.Serializable
 
 sealed class Routes: NavKey {
@@ -10,6 +11,6 @@ sealed class Routes: NavKey {
     data class Home(val userName: String):Routes()
 
     @Serializable
-    data object AddEdit:Routes()
+    data class AddEdit(val book: Book = Book()):Routes()
 
 }
